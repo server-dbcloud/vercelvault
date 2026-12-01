@@ -1,5 +1,33 @@
 import { reactive } from 'vue'
 
+export const MALAYSIA_BANKS = [
+  'AEON Bank',
+  'Affin Bank',
+  'Agrobank',
+  'Al Rajhi Bank Malaysia',
+  'Alliance Bank',
+  'AmBank',
+  'Bank Islam Malaysia',
+  'Bank Muamalat Malaysia',
+  'Bank Rakyat',
+  'Bank Simpanan Nasional (BSN)',
+  'Boost Bank',
+  'CIMB Bank',
+  'Citibank Malaysia',
+  'GXBank',
+  'Hong Leong Bank',
+  'HSBC Bank Malaysia',
+  'Kuwait Finance House',
+  'Maybank (Malayan Banking)',
+  'MBSB Bank',
+  'OCBC Bank Malaysia',
+  'Public Bank',
+  'RHB Bank',
+  'Standard Chartered Malaysia',
+  "Touch 'n Go eWallet",
+  'UOB Malaysia'
+]
+
 export const state = reactive({
   lang: localStorage.getItem('duit1ne_lang') || 'ms',
   token: localStorage.getItem('duit1ne_token') || sessionStorage.getItem('duit1ne_token') || '',
@@ -9,7 +37,16 @@ export const state = reactive({
     principal: 1500,
     days: 91,
     phone: '',
-    purpose: 'Modal Pusingan & Kecemasan'
+    purpose: 'Modal Pusingan & Perbelanjaan Harian'
+  },
+  applyFlow: {
+    amount: 250,
+    days: 14,
+    customerName: '',
+    bankName: '',
+    bankAccount: '',
+    agreedTerms: false,
+    latestSubmittedLoan: null
   },
   authPrefillPhone: '',
   toast: null
@@ -32,6 +69,9 @@ export function setLanguage(lang) {
 export function saveAuthSession(token, user, remember = false) {
   state.token = token
   state.user = user
+  if (user?.fullName && !state.applyFlow.customerName) {
+    state.applyFlow.customerName = user.fullName
+  }
   if (remember) {
     localStorage.setItem('duit1ne_token', token)
     sessionStorage.removeItem('duit1ne_token')
@@ -72,6 +112,9 @@ export async function hydrateSession() {
   try {
     const data = await apiFetch('/api/me')
     state.user = data.user
+    if (data.user?.fullName && !state.applyFlow.customerName) {
+      state.applyFlow.customerName = data.user.fullName
+    }
     return data.user
   } catch {
     clearAuthSession()
@@ -91,14 +134,14 @@ export const copy = {
     heroBadge: 'PINJAMAN PINTAR • PEMBAYARAN BALIK • SECURITY VAULT',
     heroTitle: 'Pinjaman pintar, pembayaran telus & masa depan lebih cerah.',
     heroSub:
-      'Duit-1ne menggabungkan pembiayaan mikro berlesen ala RayaWan dengan infrastruktur keselamatan hitam-putih neon berprestasi tinggi serta Security Vault peribadi.',
+      'Duit-1ne menggabungkan pembiayaan mikro berlesen penuh dengan infrastruktur keselamatan hitam-putih neon berprestasi tinggi serta Security Vault peribadi.',
     applyNow: 'Apply Now',
     learnMore: 'Ketahui lanjut',
     calcTitle: 'Kalkulator Pinjaman Pintar Duit-1ne',
     calcDesired: 'Jumlah Diterima Yang Diingini',
     calcTenure: 'Tempoh Pembayaran Balik',
     calcPhoneLabel: 'Masukkan Nombor Telefon Bimbit Anda',
-    calcPhonePlaceholder: 'Contoh: 012-345 6789'
+    calcPhonePlaceholder: '123456789'
   },
   en: {
     navHome: 'Home',
@@ -118,6 +161,6 @@ export const copy = {
     calcDesired: 'Desired Disbursement Amount',
     calcTenure: 'Repayment Tenure',
     calcPhoneLabel: 'Enter Your Mobile Phone Number',
-    calcPhonePlaceholder: 'Example: 012-345 6789'
+    calcPhonePlaceholder: '123456789'
   }
 }
